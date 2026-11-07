@@ -1,0 +1,27 @@
+# Python Bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Configuration and Secrets
+.env
+*.local
+
+# Database storage
+chroma_db/
+*.sqlite3
+
+# Logs & scratch
+*.log
+scratch/
+.system_generated/
