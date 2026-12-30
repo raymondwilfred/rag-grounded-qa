@@ -28,9 +28,21 @@ pipeline: Optional[RAGPipeline] = None
 
 
 def get_pipeline() -> RAGPipeline:
+    """
+    Lazily initialise the RAG pipeline and populate an empty vector store.
+
+    Vercel instances have ephemeral writable storage, so the bundled corpus is
+    indexed into the configured runtime directory on each fresh instance.
+    """
     global pipeline
     if pipeline is None:
         pipeline = RAGPipeline()
+        if pipeline.vector_store.count() == 0:
+            result = pipeline.ingest()
+            if not result.get("success"):
+                raise RuntimeError(
+                    result.get("message", "Failed to index the bundled document corpus.")
+                )
     return pipeline
 
 
