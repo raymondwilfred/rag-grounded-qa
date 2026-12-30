@@ -1,2 +1,15 @@
+[project]
+name = "rag-grounded-qa"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "python-dotenv",
+    "chromadb",
+    "google-genai",
+]
+
 [tool.vercel]
 entrypoint = "src.web_app:app"
