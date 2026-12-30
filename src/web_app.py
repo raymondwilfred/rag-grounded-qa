@@ -24,6 +24,15 @@ app = FastAPI(
     version="1.0.0",
 )
 
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request, exc: Exception):
+    """Return a predictable JSON error instead of the server's plain-text 500 page."""
+    print(f"[!] Unhandled API error on {request.url.path}: {type(exc).__name__}: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"error": "internal_server_error", "detail": "The RAG service encountered an internal error."},
+    )
+
 pipeline: Optional[RAGPipeline] = None
 
 
@@ -65,7 +74,7 @@ def get_status():
         "total_chunks": stats.get("total_chunks", 0),
         "collection_name": stats.get("collection_name", "aeropulse_fleet_docs"),
         "embedding_provider": settings.EMBEDDING_PROVIDER,
-        "llm_provider": settings.LLM_PROVIDER,
+        "llm_provider": settings.LLM_PROVIDER if settings.has_valid_llm_key() else "offline",
         "has_api_key": settings.has_valid_llm_key(),
     }
 
@@ -460,10 +469,19 @@ HTML_CONTENT = """<!DOCTYPE html>
       executeQA();
     }
 
+    async function readApiResponse(res) {
+      const raw = await res.text();
+      let data;
+      try { data = raw ? JSON.parse(raw) : {}; }
+      catch (_) { throw new Error(`Server returned non-JSON response (HTTP ${res.status}).`); }
+      if (!res.ok) throw new Error(data.detail || data.message || data.error || `Request failed (HTTP ${res.status}).`);
+      return data;
+    }
+
     async function loadStatus() {
       try {
         const res = await fetch('/api/status');
-        const data = await res.json();
+        const data = await readApiResponse(res);
         document.getElementById('chunk-badge').innerText = `${data.total_chunks} Chunks Stored`;
         document.getElementById('llm-badge').innerText = `LLM: ${data.llm_provider.toUpperCase()}`;
       } catch (e) {
