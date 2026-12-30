@@ -18,7 +18,7 @@ class Settings:
     # Directory paths
     ROOT_DIR: Path = ROOT_DIR
     DOCS_DIR: Path = ROOT_DIR / "docs"
-    CHROMA_PERSIST_DIR: Path = ROOT_DIR / "chroma_db"
+    CHROMA_PERSIST_DIR: Path = Path(os.getenv("CHROMA_PERSIST_DIR", str(ROOT_DIR / "chroma_db")))
     COLLECTION_NAME: str = "aeropulse_fleet_docs"
 
     # Chunking parameters (tokens: ~300-800 tokens per chunk)
@@ -39,7 +39,7 @@ class Settings:
 
     # Google Gemini settings
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
     # OpenAI settings
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
