@@ -18,7 +18,7 @@ class Settings:
     # Directory paths
     ROOT_DIR: Path = ROOT_DIR
     DOCS_DIR: Path = ROOT_DIR / "docs"
-    CHROMA_PERSIST_DIR: Path = Path(os.getenv("CHROMA_PERSIST_DIR", str(ROOT_DIR / "chroma_db")))
+    CHROMA_PERSIST_DIR: Path = Path(os.getenv("CHROMA_PERSIST_DIR") or ("/tmp/aeropulse_chroma" if os.getenv("VERCEL") else str(ROOT_DIR / "chroma_db")))
     COLLECTION_NAME: str = "aeropulse_fleet_docs"
 
     # Chunking parameters (tokens: ~300-800 tokens per chunk)
