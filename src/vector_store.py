@@ -22,8 +22,6 @@ class ChromaVectorStore:
     ):
         self.persist_dir = Path(persist_dir or settings.CHROMA_PERSIST_DIR)
         self.collection_name = collection_name or settings.COLLECTION_NAME
-        self.persist_dir.mkdir(parents=True, exist_ok=True)
-
         self._client = None
         self._collection = None
         self._init_chroma()
@@ -31,6 +29,7 @@ class ChromaVectorStore:
     def _init_chroma(self):
         """Initializes ChromaDB persistent client and collection."""
         try:
+            self.persist_dir.mkdir(parents=True, exist_ok=True)
             import chromadb
             from chromadb.config import Settings as ChromaSettings
 
